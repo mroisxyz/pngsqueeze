@@ -435,9 +435,11 @@ async function recompress(w, h, rgba) {
     const png = emit(w, h, rep, compressed);
     if (winner === null || png.length < winner.png.length) winner = { rep, compressed, stream, png };
   }
-  const z = await zopfliCompress(winner.stream);
   let finalPng = winner.png;
-  if (z.length < winner.compressed.length) finalPng = emit(w, h, winner.rep, z);
+  if (winner.stream.length < 1500000) {
+    const z = await zopfliCompress(winner.stream);
+    if (z.length < winner.compressed.length) finalPng = emit(w, h, winner.rep, z);
+  }
   const check = decodePng(finalPng);
   if (!check.rgba.equals(rgba)) throw new Error('lossless verification failed');
   return finalPng;
